@@ -45,7 +45,7 @@ Sources/
   deck-agent/                 헤드리스 에이전트 CLI (개발·통합 테스트용)
 Tests/
   DeckProtocolTests/  DeckAgentCoreTests/  DeckClientCoreTests/  IntegrationTests/
-  Fixtures/codeisland/        가짜 웹훅 본문 (소스에서 유도, 실측 아님)
+  DeckAgentCoreTests/Fixtures/codeisland/   가짜 웹훅 본문 (소스에서 유도, 실측 아님)
 Apps/
   project.yml                 XcodeGen. ClaudeDeckAgent(macOS), ClaudeDeck(iOS)
   ClaudeDeckAgent/            MenuBarExtra 껍데기
@@ -186,7 +186,8 @@ WebSocket 텍스트 프레임 하나에 JSON 하나:
 - 터널 호스트(`deck-<mac>.<도메인>`)를 Access 앱으로 등록하고, 정책은 "Service Auth — 이 서비스 토큰만 허용" 하나만 둔다.
 - 폰은 WebSocket 업그레이드 요청에 `CF-Access-Client-Id`, `CF-Access-Client-Secret` 헤더를 붙인다. 토큰이 없으면 Cloudflare 가장자리에서 403이 나서 에이전트까지 오지 않는다.
 - 서비스 토큰은 폰 Keychain에 둔다. 넣는 방법은 질문 Q3(추천: 폰 앱에서 직접 붙여 넣기, Mac에는 저장하지 않음).
-- 에이전트는 터널 리스너에서 `Cf-Access-Jwt-Assertion` 헤더가 **있는지** 확인하고 없으면 닫는다(로컬 다른 프로세스가 127.0.0.1:8788로 들어오는 경우 차단은 아니고, cloudflared 설정 실수를 잡는 용도). JWT 서명 검증(팀 JWKS)은 2차.
+- Access JWT(`Cf-Access-Jwt-Assertion`) 검증은 **cloudflared가 한다**: ingress 규칙에 `originRequest.access: {required: true, teamName, audTag}`를 넣으면 cloudflared가 서명·aud를 확인하고 통과한 요청만 127.0.0.1:8788로 넘긴다. Access 정책이 빠져도 터널에서 막힌다.
+  - 에이전트에서 헤더를 보는 방식은 쓰지 않는다. 구현 중 확인해 보니 Network.framework는 업그레이드를 거부(400)한 뒤에도 연결을 이어 가서, 리스너 수준의 헤더 검사로는 연결을 막지 못했다.
 - 사람 로그인(이메일 OTP 등) 정책은 iOS 앱의 WebSocket에서 쓰기 어려워 추천하지 않는다.
 - 대안: mTLS(Access 클라이언트 인증서)는 보호는 더 강하지만 iPhone에 인증서를 설치·관리해야 해서 1차엔 과하다.
 
@@ -222,7 +223,7 @@ WebSocket 텍스트 프레임 하나에 JSON 하나:
 
 | 파일 | 내용 |
 |---|---|
-| `config.json` | `agentId, agentName, wsPort(8787), webhookPort(8786), webhookToken, acceptSources, tunnel{enabled, port(8788), hostname}` |
+| `config.json` | `agentId, agentName, wsPort(8787), webhookPort(8786), webhookToken, acceptSources, advertiseHost, tunnel{enabled, port(8788), hostname}` |
 | `devices.json` | 페어링된 폰의 공개키 목록 |
 | `buttons.json` | 버튼 정의 |
 
