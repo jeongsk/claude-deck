@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 public enum SecureFileError: Error, Equatable, CustomStringConvertible {
@@ -60,3 +61,4 @@ public enum SecureFile {
         return d
     }()
 }
+#endif

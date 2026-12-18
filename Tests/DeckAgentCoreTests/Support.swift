@@ -1,3 +1,4 @@
+#if os(macOS)
 import CryptoKit
 import Foundation
 import Testing
@@ -99,3 +100,4 @@ struct Phone {
 func encode(_ m: DeckMessage, id: String? = nil) -> Data {
     try! DeckCodec.encode(DeckEnvelope(m, id: id))
 }
+#endif

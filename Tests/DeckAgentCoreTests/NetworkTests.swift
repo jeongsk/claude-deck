@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 import Network
 import Testing
@@ -175,3 +176,4 @@ final class AddressBox: @unchecked Sendable {
         set { lock.withLock { v = newValue } }
     }
 }
+#endif

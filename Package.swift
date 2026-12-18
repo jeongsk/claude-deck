@@ -7,11 +7,13 @@ let package = Package(
     products: [
         .library(name: "DeckProtocol", targets: ["DeckProtocol"]),
         .library(name: "DeckAgentCore", targets: ["DeckAgentCore"]),
+        .library(name: "DeckClientCore", targets: ["DeckClientCore"]),
         .executable(name: "deck-agent", targets: ["deck-agent"]),
     ],
     targets: [
         .target(name: "DeckProtocol"),
         .target(name: "DeckAgentCore", dependencies: ["DeckProtocol"]),
+        .target(name: "DeckClientCore", dependencies: ["DeckProtocol"]),
         .executableTarget(name: "deck-agent", dependencies: ["DeckAgentCore"]),
         .testTarget(name: "DeckProtocolTests", dependencies: ["DeckProtocol"]),
         .testTarget(
@@ -19,5 +21,6 @@ let package = Package(
             dependencies: ["DeckAgentCore"],
             resources: [.copy("Fixtures")]
         ),
+        .testTarget(name: "DeckClientCoreTests", dependencies: ["DeckClientCore"]),
     ]
 )

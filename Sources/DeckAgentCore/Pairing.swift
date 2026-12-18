@@ -1,3 +1,4 @@
+#if os(macOS)
 import CryptoKit
 import DeckProtocol
 import Foundation
@@ -109,3 +110,4 @@ public enum PublicKeyCheck {
         return (try? P256.Signing.PublicKey(rawRepresentation: data)) != nil
     }
 }
+#endif

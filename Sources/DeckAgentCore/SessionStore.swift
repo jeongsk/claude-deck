@@ -1,3 +1,4 @@
+#if os(macOS)
 import DeckProtocol
 import Foundation
 
@@ -195,3 +196,4 @@ public struct SessionStore: Sendable {
         return changes
     }
 }
+#endif

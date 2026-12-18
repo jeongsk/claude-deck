@@ -1,3 +1,4 @@
+#if os(macOS)
 import DeckAgentCore
 import DeckProtocol
 import Foundation
@@ -67,3 +68,6 @@ do {
     FileHandle.standardError.write(Data("deck-agent: \(error)\n".utf8))
     exit(1)
 }
+#else
+print("deck-agent runs on macOS only")
+#endif
