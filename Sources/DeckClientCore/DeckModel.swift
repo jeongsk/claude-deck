@@ -57,7 +57,9 @@ public struct PairingClient: Sendable {
             }
             guard hello.agentId == link.agentId else { throw PairingError.differentAgent }
 
-            let key = try keyStore.createKey(for: link.agentId)
+            // The new key is kept only if the Mac accepts it; an existing key
+            // for this Mac stays untouched on any failure.
+            let key = try keyStore.newKey()
             do {
                 try await Channel(conn: conn).send(.pairRequest(PairRequestBody(
                     code: link.code, deviceId: deviceId, deviceName: deviceName,
@@ -66,6 +68,7 @@ public struct PairingClient: Sendable {
                 let reply = try await receive(conn, within: max(plan.helloTimeout, 5))
                 switch reply.message {
                 case .pairOK(let ok):
+                    try keyStore.save(key, for: link.agentId)
                     var r = record
                     r.name = ok.agentName
                     return r
@@ -75,7 +78,6 @@ public struct PairingClient: Sendable {
                     throw PairingError.rejected("예상 밖 응답 \(reply.message.type)")
                 }
             } catch {
-                try? keyStore.deleteKey(for: link.agentId)
                 if let e = error as? PairingError { throw e }
                 throw PairingError.rejected(MacConnection.describe(error))
             }

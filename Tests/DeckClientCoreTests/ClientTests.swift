@@ -217,6 +217,22 @@ func session(_ id: String, _ status: SessionStatus, at t: TimeInterval) -> Sessi
         #expect(try keys.key(for: "agent-1") == nil)
     }
 
+    @Test func failedRePairingKeepsWorkingKey() async throws {
+        let agent = FakeAgent(agentId: "agent-1", route: .tailscale)
+        agent.pairingCode = "code-1"
+        transport.set(tsURL, .agent(agent))
+        let client = PairingClient(transport: transport, keyStore: keys, deviceName: "x", timing: fastTiming())
+        let first = try await client.pair(link())
+        let before = try #require(try keys.key(for: "agent-1")).publicKeyRaw
+        // An expired QR is used to re-pair: refused, and the old key still works.
+        await #expect(throws: PairingError.self) { _ = try await client.pair(link(code: "expired")) }
+        #expect(try keys.key(for: "agent-1")?.publicKeyRaw == before)
+        let c = MacConnection(record: first, transport: transport, keyStore: keys, timing: fastTiming())
+        c.start()
+        defer { c.stop() }
+        #expect(await eventually { c.state == .connected(.tailscale) })
+    }
+
     @Test func differentAgentIsRefused() async {
         let agent = FakeAgent(agentId: "someone-else", route: .tailscale)
         agent.pairingCode = "code-1"

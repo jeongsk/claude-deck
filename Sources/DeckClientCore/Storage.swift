@@ -53,47 +53,51 @@ public struct MacStore: Sendable {
 public protocol DeviceKey: Sendable {
     var publicKeyRaw: Data { get }
     func signature(for data: Data) throws -> P256.Signing.ECDSASignature
+    /// What the Keychain stores: a kind byte, then the key (or Secure Enclave handle).
+    var storageBlob: Data { get }
 }
 
 extension P256.Signing.PrivateKey: DeviceKey {
     public var publicKeyRaw: Data { publicKey.rawRepresentation }
+    public var storageBlob: Data { Data([0]) + rawRepresentation }
 }
 
 #if !os(macOS) || targetEnvironment(macCatalyst)
 extension SecureEnclave.P256.Signing.PrivateKey: @retroactive @unchecked Sendable {}
 extension SecureEnclave.P256.Signing.PrivateKey: DeviceKey {
     public var publicKeyRaw: Data { publicKey.rawRepresentation }
+    public var storageBlob: Data { Data([1]) + dataRepresentation }
 }
 #endif
 
+/// Keys per Mac. A new key is only saved once the Mac accepted it, so a
+/// failed re-pairing never destroys a working key.
 public protocol KeyStore: Sendable {
     func key(for agentId: String) throws -> DeviceKey?
-    func createKey(for agentId: String) throws -> DeviceKey
+    func newKey() throws -> DeviceKey
+    func save(_ key: DeviceKey, for agentId: String) throws
     func deleteKey(for agentId: String) throws
 }
 
 /// For tests and previews.
 public final class InMemoryKeyStore: KeyStore, @unchecked Sendable {
     private let lock = NSLock()
-    private var keys: [String: P256.Signing.PrivateKey] = [:]
+    private var keys: [String: DeviceKey] = [:]
 
     public init() {}
 
     public func key(for agentId: String) throws -> DeviceKey? {
-        lock.lock(); defer { lock.unlock() }
-        return keys[agentId]
+        lock.withLock { keys[agentId] }
     }
 
-    public func createKey(for agentId: String) throws -> DeviceKey {
-        lock.lock(); defer { lock.unlock() }
-        let k = P256.Signing.PrivateKey()
-        keys[agentId] = k
-        return k
+    public func newKey() throws -> DeviceKey { P256.Signing.PrivateKey() }
+
+    public func save(_ key: DeviceKey, for agentId: String) throws {
+        lock.withLock { keys[agentId] = key }
     }
 
     public func deleteKey(for agentId: String) throws {
-        lock.lock(); defer { lock.unlock() }
-        keys[agentId] = nil
+        lock.withLock { keys[agentId] = nil }
     }
 }
 
@@ -116,17 +120,15 @@ public struct KeychainKeyStore: KeyStore {
         return nil
     }
 
-    public func createKey(for agentId: String) throws -> DeviceKey {
+    public func newKey() throws -> DeviceKey {
         #if !os(macOS) || targetEnvironment(macCatalyst)
-        if SecureEnclave.isAvailable {
-            let k = try SecureEnclave.P256.Signing.PrivateKey()
-            try Keychain.write(Data([1]) + k.dataRepresentation, service: service, account: agentId)
-            return k
-        }
+        if SecureEnclave.isAvailable { return try SecureEnclave.P256.Signing.PrivateKey() }
         #endif
-        let k = P256.Signing.PrivateKey()
-        try Keychain.write(Data([0]) + k.rawRepresentation, service: service, account: agentId)
-        return k
+        return P256.Signing.PrivateKey()
+    }
+
+    public func save(_ key: DeviceKey, for agentId: String) throws {
+        try Keychain.write(key.storageBlob, service: service, account: agentId)
     }
 
     public func deleteKey(for agentId: String) throws {
