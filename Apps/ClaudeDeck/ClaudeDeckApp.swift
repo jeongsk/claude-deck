@@ -45,6 +45,7 @@ struct MacListView: View {
                 ForEach(model.macs) { mac in
                     if let conn = model.connection(mac.agentId) {
                         NavigationLink(value: mac.agentId) { MacRow(connection: conn) }
+                            .accessibilityIdentifier("macRow")
                     }
                 }
             }
@@ -56,6 +57,7 @@ struct MacListView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Button { showPairing = true } label: { Image(systemName: "plus") }
                         .accessibilityLabel("Mac 추가")
+                        .accessibilityIdentifier("addMac")
                 }
             }
             .sheet(isPresented: $showPairing) { PairingView(model: model, initialLink: nil) }

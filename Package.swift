@@ -22,5 +22,6 @@ let package = Package(
             resources: [.copy("Fixtures")]
         ),
         .testTarget(name: "DeckClientCoreTests", dependencies: ["DeckClientCore"]),
+        .testTarget(name: "IntegrationTests", dependencies: ["DeckAgentCore", "DeckClientCore"]),
     ]
 )

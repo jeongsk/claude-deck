@@ -31,7 +31,9 @@ struct PairingView: View {
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .font(.footnote.monospaced())
+                            .accessibilityIdentifier("pairLinkField")
                         Button("붙여 넣은 링크 사용") { accept(text) }.disabled(text.isEmpty)
+                            .accessibilityIdentifier("usePairLink")
                     } header: {
                         Text("또는 링크 붙여 넣기")
                     } footer: {
@@ -64,6 +66,7 @@ struct PairingView: View {
                             }
                         }
                         .disabled(busy)
+                        .accessibilityIdentifier("pairButton")
                     } footer: {
                         if let failure { Text(failure).foregroundStyle(.red) }
                     }

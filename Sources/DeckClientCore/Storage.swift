@@ -193,7 +193,10 @@ public struct AccessToken: Sendable, Equatable {
 }
 
 enum Keychain {
-    struct Failure: Error { let status: OSStatus }
+    struct Failure: Error, CustomStringConvertible {
+        let status: OSStatus
+        var description: String { "Keychain 오류 (\(status))" }
+    }
 
     static func read(service: String, account: String) throws -> Data? {
         let q: [String: Any] = [
