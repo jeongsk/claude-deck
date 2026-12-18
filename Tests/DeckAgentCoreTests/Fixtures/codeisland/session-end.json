@@ -1,0 +1,1 @@
+{"event":"SessionEnd","raw_event":"SessionEnd","session_id":"11111111-2222-3333-4444-555555555555","source":"claude","cwd":"/Users/dev/projects/demo","tool_name":"","timestamp":"2026-12-18T10:10:00.000Z","raw":{"hook_event_name":"SessionEnd","session_id":"11111111-2222-3333-4444-555555555555","reason":"exit","_source":"claude"}}

@@ -1,0 +1,3 @@
+// 서명 설정은 이 파일을 Local.xcconfig로 복사해 채우세요(커밋 금지, .gitignore).
+// DEVELOPMENT_TEAM = XXXXXXXXXX
+#include? "Local.xcconfig"

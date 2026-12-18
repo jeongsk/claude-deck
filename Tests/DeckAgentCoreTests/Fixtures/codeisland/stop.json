@@ -1,0 +1,1 @@
+{"event":"Stop","raw_event":"Stop","session_id":"11111111-2222-3333-4444-555555555555","source":"claude","cwd":"/Users/dev/projects/demo","tool_name":"","timestamp":"2026-12-18T10:02:00.000Z","raw":{"hook_event_name":"Stop","session_id":"11111111-2222-3333-4444-555555555555","stop_hook_active":false,"last_assistant_message":"README에 설치 절을 추가했습니다.","_source":"claude"}}

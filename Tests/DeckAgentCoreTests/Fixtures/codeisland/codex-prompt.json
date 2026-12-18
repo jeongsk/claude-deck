@@ -1,0 +1,1 @@
+{"event":"UserPromptSubmit","raw_event":"UserPromptSubmit","session_id":"codex-1","source":"codex","cwd":"/Users/dev/projects/other","tool_name":"","timestamp":"2026-12-18T10:00:07.000Z","raw":{"hook_event_name":"UserPromptSubmit","session_id":"codex-1","prompt":"hi","_source":"codex"}}
