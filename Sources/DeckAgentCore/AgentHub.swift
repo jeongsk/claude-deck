@@ -13,6 +13,8 @@ public struct HubStatus: Sendable, Equatable {
     public var connectedDevices: [String: Route]
     public var pairing: PairingCodes.Active?
     public var lastWebhookAt: Date?
+    /// Sources seen in webhooks but not in `acceptSources` (first-run diagnosis).
+    public var ignoredSources: [String]
 }
 
 /// The agent's brain: session state, pairing, authentication, buttons.
@@ -44,6 +46,7 @@ public actor AgentHub {
     private let timing: Timing
     private var conns: [UUID: Conn] = [:]
     private var lastWebhookAt: Date?
+    private var ignoredSources: Set<String> = []
     private var onChange: (@Sendable (HubStatus) -> Void)?
 
     public static let maxWebhookBody = 1024 * 1024
@@ -79,7 +82,7 @@ public actor AgentHub {
         for c in conns.values { if let d = c.deviceId { connected[d] = c.route } }
         return HubStatus(
             sessions: store.sessions, devices: devices.sorted, connectedDevices: connected,
-            pairing: pairing.active, lastWebhookAt: lastWebhookAt
+            pairing: pairing.active, lastWebhookAt: lastWebhookAt, ignoredSources: ignoredSources.sorted()
         )
     }
 
@@ -95,6 +98,7 @@ public actor AgentHub {
         guard let event = try? HookEventParser.parse(body) else { return 400 }
         let now = clock()
         lastWebhookAt = now
+        if !store.policy.acceptSources.contains(event.source) { ignoredSources.insert(event.source) }
         broadcast(store.apply(event, now: now))
         notify()
         return 204

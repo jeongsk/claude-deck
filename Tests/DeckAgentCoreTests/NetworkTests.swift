@@ -57,6 +57,38 @@ import DeckProtocol
         return (resp as! HTTPURLResponse).statusCode
     }
 
+    @Test func tailscaleListenerComesUpWhenAddressAppears() async throws {
+        let paths = AgentPaths(directory: tempDir())
+        let address = AddressBox()
+        let rt = try AgentRuntime(
+            options: .init(paths: paths, defaultName: "Test Mac", allowLoopbackOnTailscale: true,
+                           portOverride: (0, 0, 0), detectTailscale: { address.value }),
+            executor: FakeExecutor()
+        )
+        try await rt.start()
+        defer { rt.stop() }
+        #expect(rt.ports.tailscale == nil)
+        #expect(rt.problems.contains(AgentRuntime.noTailscale))
+
+        address.value = "127.0.0.1"  // Tailscale came up after login
+        await rt.refreshTailscaleListener()
+        let port = try #require(rt.ports.tailscale)
+        #expect(rt.tailscaleHost == "127.0.0.1")
+        #expect(!rt.problems.contains(AgentRuntime.noTailscale))
+        let ws = URLSession.shared.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)/ws")!)
+        ws.resume()
+        defer { ws.cancel(with: .normalClosure, reason: nil) }
+        guard case .string(let s) = try await ws.receive(), case .hello = try DeckCodec.decode(s).message else {
+            Issue.record("no hello")
+            return
+        }
+
+        address.value = nil  // Tailscale went away
+        await rt.refreshTailscaleListener()
+        #expect(rt.ports.tailscale == nil)
+        #expect((await rt.startPairing()).tailscale == nil)
+    }
+
     @Test func webhookOverHTTP() async throws {
         let (rt, _) = try await runtime()
         defer { rt.stop() }
@@ -132,5 +164,14 @@ import DeckProtocol
         try await send(phone.auth(agentId: hello.agentId, nonce: hello.nonce, route: .tailscale))
         guard case .error(let e) = try await next().message else { Issue.record("expected error"); return }
         #expect(e.code == "auth_failed")
+    }
+}
+
+final class AddressBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var v: String?
+    var value: String? {
+        get { lock.withLock { v } }
+        set { lock.withLock { v = newValue } }
     }
 }

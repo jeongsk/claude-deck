@@ -42,7 +42,10 @@ final class AgentModel {
             )
             try await rt.start()
             await rt.hub.setOnChange { [weak self] s in
-                Task { @MainActor in self?.status = s }
+                Task { @MainActor in
+                    self?.status = s
+                    self?.problems = rt.problems
+                }
             }
             runtime = rt
             problems = rt.problems
@@ -117,6 +120,10 @@ struct AgentMenuView: View {
                 }
                 let last = model.status?.lastWebhookAt.map { $0.formatted(date: .omitted, time: .shortened) } ?? "아직 없음"
                 Label("마지막 웹훅: \(last)", systemImage: "arrow.down.circle").font(.caption)
+            }
+            if let ignored = model.status?.ignoredSources, !ignored.isEmpty {
+                Label("무시한 소스: \(ignored.joined(separator: ", ")) (config.json의 acceptSources)", systemImage: "line.3.horizontal.decrease.circle")
+                    .foregroundStyle(.secondary).font(.caption)
             }
             ForEach(model.problems, id: \.self) { p in
                 Label(p, systemImage: "exclamationmark.triangle").foregroundStyle(.orange).font(.caption)

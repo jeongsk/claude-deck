@@ -179,6 +179,13 @@ import DeckProtocol
         #expect(await hub.status.sessions.count == 1)
     }
 
+    @Test func reportsIgnoredSources() async throws {
+        let (hub, _, _) = try makeHub()
+        #expect(await hub.ingestWebhook(method: "POST", path: "/hook/tok", body: try Fixture.data("codex-prompt")) == 204)
+        #expect(await hub.status.ignoredSources == ["codex"])
+        #expect(await hub.status.sessions.isEmpty)
+    }
+
     @Test func pairAuthThenReceiveLiveUpdates() async throws {
         let (hub, _, _) = try makeHub()
         let phone = Phone()
