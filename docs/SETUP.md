@@ -144,8 +144,23 @@ cloudflared service install                  # ~/Library/LaunchAgents에 등록
 
 | 증상 | 확인 |
 |---|---|
-| 앱이 계속 "오프라인" | iPhone Tailscale 켜짐, Mac 메뉴에 Tailscale 주소 표시, `config.json`의 `wsPort`가 다른 앱과 겹치지 않는지 |
+| 앱이 계속 "오프라인" | iPhone Tailscale 켜짐, Mac 메뉴에 Tailscale 주소 표시, `config.json`의 `wsPort`가 다른 앱과 겹치지 않는지. 아래 "tailnet 경로 점검" |
 | "다시 페어링 필요" | Mac에서 기기를 해제했거나 iPhone 키가 없어짐 → 다시 페어링 |
 | 세션이 안 보임 | CodeIsland 웹훅 켜짐·URL 일치, 메뉴의 "마지막 웹훅" 시각 |
 | 승인 요청이 안 사라짐 | 웹훅에 승인 완료 신호가 없어 다음 이벤트가 올 때까지 남습니다(10분 뒤 흐리게 표시). DESIGN 4.3절 |
 | 단축키 버튼 실패 | 손쉬운 사용 권한 |
+
+### tailnet 경로 점검 (처음 한 번 권장)
+
+개발 중 이 저장소의 테스트는 Tailscale 리스너를 127.0.0.1에 묶어서 돌렸습니다. **실제 tailnet 주소로 들어오는 연결은 아직 확인하지 못했습니다.** 같은 Mac에서 자기 tailnet 주소로 붙는 연결(시뮬레이터 포함)은 Network.framework 리스너에서 `preparing`에 멈췄고(같은 주소의 Python HTTP 서버는 정상), 다른 기기에서 들어오는 경로는 다를 수 있습니다. **다른 tailnet 기기**에서 다음으로 확인해 주세요.
+
+```sh
+# Mac A: 에이전트 실행 중 (메뉴에 "Tailscale 100.x.x.x:8787" 표시)
+# 다른 tailnet 기기(맥미니 등)에서:
+curl -s -i -m 5 -H "Connection: Upgrade" -H "Upgrade: websocket" \
+  -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" \
+  http://<Mac A의 tailnet 주소>:8787/ws | head -3
+```
+
+`HTTP/1.1 101 Switching Protocols`와 `"type":"hello"`가 보이면 정상입니다. 5초 동안 아무것도 안 오면 알려 주세요. 그 경우 Tailscale 리스너를 BSD 소켓 기반으로 바꾸겠습니다.
+

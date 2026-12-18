@@ -11,8 +11,9 @@ final class PairingFlowUITests: XCTestCase {
 
     @MainActor
     func testPairSeeSessionAndPressButton() throws {
-        let link = try XCTUnwrap(link, "set by scripts/e2e-simulator.sh")
-        let webhook = try XCTUnwrap(webhook)
+        guard let link, let webhook else {
+            throw XCTSkip("DECK_PAIR_LINK / DECK_WEBHOOK are set by scripts/e2e-simulator.sh")
+        }
         continueAfterFailure = false
 
         let app = XCUIApplication()
@@ -28,9 +29,9 @@ final class PairingFlowUITests: XCTestCase {
         app.buttons["usePairLink"].tap()
         app.buttons["pairButton"].tap()
 
-        let row = app.buttons["macRow"].firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Tailscale"].waitForExistence(timeout: 10))
+        // The row's label carries the route badge ("E2E Mac, Tailscale") once connected.
+        let row = app.buttons.matching(NSPredicate(format: "identifier == 'macRow' AND label CONTAINS 'Tailscale'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 15), "paired and connected over the Tailscale route")
         attach(app, "1-mac-list")
         row.tap()
 
