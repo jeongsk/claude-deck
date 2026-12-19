@@ -23,7 +23,8 @@
 3. 메뉴에 "Tailscale 100.x.x.x:8787"이 보이면 정상입니다. 안 보이면 Tailscale이 켜져 있는지 확인하세요.
 4. 단축키 버튼을 쓰려면 메뉴의 "손쉬운 사용 권한 요청…" → 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 Claude Deck Agent를 켭니다.
 5. 로그인 시 자동 실행(승인 필요): 시스템 설정 → 일반 → 로그인 항목 → `+` → Claude Deck Agent.
-6. 포트를 바꾸려면 앱을 끄고 `config.json`의 `wsPort`(8787), `webhookPort`(8786), `tunnel.port`(8788)를 고친 뒤 다시 켭니다.
+6. macOS 방화벽(시스템 설정 → 네트워크 → 방화벽)이 켜져 있으면 처음 실행할 때 "들어오는 네트워크 연결을 허용하겠습니까?"가 뜹니다. **허용**을 누르세요. 놓쳤으면 방화벽 → 옵션에서 Claude Deck Agent를 "들어오는 연결 허용"으로 둡니다. 앱을 다시 빌드해 서명이 바뀌면 다시 물을 수 있습니다.
+7. 포트를 바꾸려면 앱을 끄고 `config.json`의 `wsPort`(8787), `webhookPort`(8786), `tunnel.port`(8788)를 고친 뒤 다시 켭니다.
 
 개발용 헤드리스 실행: `swift run deck-agent --pair --dry-run` (`--dry-run`이면 버튼을 실제로 실행하지 않고 로그만 남깁니다).
 
@@ -152,15 +153,23 @@ cloudflared service install                  # ~/Library/LaunchAgents에 등록
 
 ### tailnet 경로 점검 (처음 한 번 권장)
 
-개발 중 이 저장소의 테스트는 Tailscale 리스너를 127.0.0.1에 묶어서 돌렸습니다. **실제 tailnet 주소로 들어오는 연결은 아직 확인하지 못했습니다.** 같은 Mac에서 자기 tailnet 주소로 붙는 연결(시뮬레이터 포함)은 Network.framework 리스너에서 `preparing`에 멈췄고(같은 주소의 Python HTTP 서버는 정상), 다른 기기에서 들어오는 경로는 다를 수 있습니다. **다른 tailnet 기기**에서 다음으로 확인해 주세요.
+WebSocket 리스너는 BSD 소켓으로 돕니다(DESIGN 5.1절, Q6). 처음 구현한 Network.framework 리스너는 tailnet 주소로 들어온 연결을 `preparing`에서 끝내지 못했습니다. 지금 리스너는 같은 Mac에서 자기 tailnet 주소로 붙는 연결(utun 경유)에서 `101`과 `hello`를 돌려주는 것까지 확인했습니다. **다른 tailnet 기기**에서 한 번 더 확인해 주세요.
 
 ```sh
 # Mac A: 에이전트 실행 중 (메뉴에 "Tailscale 100.x.x.x:8787" 표시)
-# 다른 tailnet 기기(맥미니 등)에서:
-curl -s -i -m 5 -H "Connection: Upgrade" -H "Upgrade: websocket" \
-  -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" \
-  http://<Mac A의 tailnet 주소>:8787/ws | head -3
+# 다른 tailnet 기기에서 (zsh·bash):
+curl -s -i -m 5 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' http://<Mac A의 tailnet 주소>:8787/ws | grep -a -o -E 'HTTP/1\.1 [0-9]{3} [A-Za-z ]+|"type":"hello"'
 ```
 
-`HTTP/1.1 101 Switching Protocols`와 `"type":"hello"`가 보이면 정상입니다. 5초 동안 아무것도 안 오면 알려 주세요. 그 경우 Tailscale 리스너를 BSD 소켓 기반으로 바꾸겠습니다.
+정상이면 약 5초 뒤(연결이 열린 채라 `-m 5`에서 끝남) 두 줄이 나옵니다.
 
+```
+HTTP/1.1 101 Switching Protocols
+"type":"hello"
+```
+
+| 결과 | 뜻 |
+|---|---|
+| 두 줄 | 정상 |
+| `HTTP/1.1 400 Bad Request` | 업그레이드 헤더가 빠짐(명령을 다시 복사) |
+| 아무것도 없음 | 대개 Mac A의 macOS 방화벽입니다(1절 6번). 허용하지 않은 앱은 TCP 연결은 맺어지지만 앱에 전달되지 않아 `nc -z`는 성공하고 응답만 없습니다. 루프백(127.0.0.1)은 방화벽 대상이 아니라 그쪽 테스트로는 드러나지 않습니다. 방화벽을 허용했는데도 그대로면 에이전트·Tailscale이 켜져 있는지 확인 |

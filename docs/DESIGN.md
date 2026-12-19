@@ -120,6 +120,8 @@ CodeIsland `HookServer.forwardEventToWebhook` 기준(소스 확인, 실측 아�
 | Tailscale | `ws://<tailnet IPv4 또는 MagicDNS>:8787/ws` | 감지한 tailnet 주소(100.64.0.0/10)에만 바인드. 0.0.0.0 금지. tailnet 주소가 없으면 열지 않음 |
 | Cloudflare Tunnel | `wss://<터널 호스트>/ws` | `127.0.0.1:8788`. 설정 `tunnel.enabled`일 때만. cloudflared가 이 포트로 넣어 준다 |
 
+두 WebSocket 리스너는 BSD 소켓(커널 TCP)과 직접 구현한 RFC 6455 핸드셰이크·프레임으로 돈다. Network.framework `NWListener`를 tailnet 주소에 묶으면 Tailscale의 utun으로 들어온 SYN은 받지만 핸드셰이크를 끝내지 못해 연결이 `preparing`에 머물렀다(Q6). 같은 Mac에서 자기 tailnet 주소로 붙는 패킷도 utun을 거쳐 들어오므로(인터페이스 패킷 수로 확인) 원격 기기도 같은 경로로 본다. 웹훅 HTTP 리스너(루프백)는 Network.framework 그대로다.
+
 폰의 선택 규칙 (`RouteSelector`):
 
 1. Tailscale 주소로 연결을 시도한다. 3초 안에 `hello`를 못 받으면 실패로 본다.
@@ -187,7 +189,7 @@ WebSocket 텍스트 프레임 하나에 JSON 하나:
 - 폰은 WebSocket 업그레이드 요청에 `CF-Access-Client-Id`, `CF-Access-Client-Secret` 헤더를 붙인다. 토큰이 없으면 Cloudflare 가장자리에서 403이 나서 에이전트까지 오지 않는다.
 - 서비스 토큰은 폰 Keychain에 둔다. 넣는 방법은 질문 Q3(추천: 폰 앱에서 직접 붙여 넣기, Mac에는 저장하지 않음).
 - Access JWT(`Cf-Access-Jwt-Assertion`) 검증은 **cloudflared가 한다**: ingress 규칙에 `originRequest.access: {required: true, teamName, audTag}`를 넣으면 cloudflared가 서명·aud를 확인하고 통과한 요청만 127.0.0.1:8788로 넘긴다. Access 정책이 빠져도 터널에서 막힌다.
-  - 에이전트에서 헤더를 보는 방식은 쓰지 않는다. 구현 중 확인해 보니 Network.framework는 업그레이드를 거부(400)한 뒤에도 연결을 이어 가서, 리스너 수준의 헤더 검사로는 연결을 막지 못했다.
+  - 에이전트에서 헤더를 보는 방식은 쓰지 않는다. 처음 구현(Network.framework)에서는 업그레이드를 거부(400)한 뒤에도 연결이 이어져 리스너 수준의 헤더 검사로 막지 못했다. 지금의 BSD 소켓 리스너는 업그레이드가 아닌 요청을 400으로 닫지만, JWT 검증은 그대로 cloudflared에 둔다(에이전트에 Access 키를 두지 않기 위해).
 - 사람 로그인(이메일 OTP 등) 정책은 iOS 앱의 WebSocket에서 쓰기 어려워 추천하지 않는다.
 - 대안: mTLS(Access 클라이언트 인증서)는 보호는 더 강하지만 iPhone에 인증서를 설치·관리해야 해서 1차엔 과하다.
 
@@ -268,4 +270,4 @@ CI는 아직 없다(비공개 저장소의 macOS 러너는 유료라 질문 Q4�
 - **Q3. Cloudflare Access 서비스 토큰을 폰에 넣는 방법. 결정됨: (가) 폰 앱 설정에 붙여 넣기.** Mac에는 저장하지 않는다. (기각: (나) Mac 설정에 넣고 QR에 같이 담기.)
 - **Q4. CI. 결정됨: (가) 지금은 로컬 테스트 결과만 PR에 붙인다.** 비공개 저장소의 GitHub macOS 러너가 유료이기 때문이다. (기각: (나) GitHub Actions macOS 워크플로 추가.)
 - **Q5. 기기 키 보관. 결정됨: 이대로 Secure Enclave 키를 쓴다.** 기기 백업으로 옮겨지지 않으므로 폰을 바꾸면 Mac마다 다시 페어링한다.
-- **Q6. Tailscale 리스너. 결정됨: tailnet 주소에서 Network.framework 리스너가 연결을 끝내지 못하면 BSD 소켓 리스너로 바꾼다.** 구현 중 이 Mac에서 자기 tailnet 주소로 붙으면 `NWListener` 쪽 연결이 `preparing`에 머물렀다(같은 주소의 Python HTTP 서버는 정상). 교체는 통합 PR 위의 후속 PR에서 한다.
+- **Q6. Tailscale 리스너. 결정됨: tailnet 주소에서 Network.framework 리스너가 연결을 끝내지 못하면 BSD 소켓 리스너로 바꾼다.** 구현 중 이 Mac에서 자기 tailnet 주소로 붙으면 `NWListener` 쪽 연결이 `preparing`에 머물렀다(같은 주소의 Python HTTP 서버는 정상). 원인 조사 결과 utun으로 들어온 SYN에 핸드셰이크가 끝나지 않아 원격에서도 실패할 가능성이 높다고 보고, 통합 PR 위의 후속 PR에서 BSD 소켓 리스너로 바꿨다(5.1절).
