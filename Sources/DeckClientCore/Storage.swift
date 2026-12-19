@@ -63,7 +63,6 @@ extension P256.Signing.PrivateKey: DeviceKey {
 }
 
 #if !os(macOS) || targetEnvironment(macCatalyst)
-extension SecureEnclave.P256.Signing.PrivateKey: @retroactive @unchecked Sendable {}
 extension SecureEnclave.P256.Signing.PrivateKey: DeviceKey {
     public var publicKeyRaw: Data { publicKey.rawRepresentation }
     public var storageBlob: Data { Data([1]) + dataRepresentation }
