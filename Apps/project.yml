@@ -1,0 +1,40 @@
+name: ClaudeDeck
+options:
+  bundleIdPrefix: dev.claudedeck
+  deploymentTarget:
+    macOS: "14.0"
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+configFiles:
+  Debug: Local.xcconfig.optional
+  Release: Local.xcconfig.optional
+packages:
+  ClaudeDeckKit:
+    path: ..
+targets:
+  ClaudeDeckAgent:
+    type: application
+    platform: macOS
+    sources: [ClaudeDeckAgent]
+    dependencies:
+      - package: ClaudeDeckKit
+        product: DeckAgentCore
+    info:
+      path: ClaudeDeckAgent/Info.plist
+      properties:
+        CFBundleDisplayName: Claude Deck Agent
+        LSUIElement: true
+        NSHumanReadableCopyright: ""
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.claudedeck.agent
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        # Not sandboxed: it posts key events, launches apps and runs
+        # commands the user registered in buttons.json.
+        ENABLE_APP_SANDBOX: NO
