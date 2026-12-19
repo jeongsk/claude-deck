@@ -74,6 +74,15 @@ let upgradeRequest = Data((
         #expect(r2.feed(clientFrame(.text, Data("after close".utf8))) == [])
     }
 
+    @Test func manyEmptyFragmentsInOneReadDoNotRecurse() {
+        var r = WebSocketFrameReader(maxMessage: 1024)
+        var bytes = clientFrame(.text, Data(), fin: false)
+        let empty = clientFrame(.continuation, Data(), fin: false)
+        for _ in 0..<100_000 { bytes.append(empty) }
+        bytes.append(clientFrame(.continuation, Data("x".utf8)))
+        #expect(r.feed(bytes) == [.message(Data("x".utf8))])
+    }
+
     @Test func readerRejectsProtocolViolations() {
         func first(_ d: Data, max: Int = 1024) -> WebSocketFrameReader.Event? {
             var r = WebSocketFrameReader(maxMessage: max)

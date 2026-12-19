@@ -129,58 +129,59 @@ public struct WebSocketFrameReader {
         return events
     }
 
-    /// Parses one frame from the buffer; nil when more bytes are needed.
+    /// Parses frames from the buffer until one yields an event; nil when more bytes are needed.
+    /// A loop, not recursion: a peer can send any number of non-final fragments in one read.
     private mutating func next() -> Event? {
-        let b = [UInt8](buffer.prefix(14))
-        guard b.count >= 2 else { return nil }
-        let fin = b[0] & 0x80 != 0
-        guard b[0] & 0x70 == 0 else { return .fail(code: 1002) }  // no extensions negotiated
-        guard let opcode = WebSocketFrame.Opcode(rawValue: b[0] & 0x0F) else { return .fail(code: 1002) }
-        guard b[1] & 0x80 != 0 else { return .fail(code: 1002) }  // clients must mask
-        var length = UInt64(b[1] & 0x7F)
-        var offset = 2
-        if length == 126 {
-            guard b.count >= 4 else { return nil }
-            length = UInt64(b[2]) << 8 | UInt64(b[3])
-            offset = 4
-        } else if length == 127 {
-            guard b.count >= 10 else { return nil }
-            length = b[2..<10].reduce(0) { $0 << 8 | UInt64($1) }
-            offset = 10
-        }
-        let isControl = opcode.rawValue & 0x08 != 0
-        if isControl, !fin || length > 125 { return .fail(code: 1002) }
-        let pending = UInt64(fragments?.count ?? 0)
-        if !isControl, length > UInt64(maxMessage) || pending + length > UInt64(maxMessage) { return .fail(code: 1009) }
-        guard b.count >= offset + 4 else { return nil }
-        let mask = Array(b[offset..<(offset + 4)])
-        offset += 4
-        let total = offset + Int(length)
-        guard buffer.count >= total else { return nil }
-
-        var payload = [UInt8](buffer[(buffer.startIndex + offset)..<(buffer.startIndex + total)])
-        for i in payload.indices { payload[i] ^= mask[i & 3] }
-        buffer = Data(buffer.dropFirst(total))
-        let data = Data(payload)
-
-        switch opcode {
-        case .ping: return .ping(data)
-        case .pong: return .pong
-        case .close: return .closed
-        case .text, .binary:
-            guard fragments == nil else { return .fail(code: 1002) }
-            if fin { return .message(data) }
-            fragments = data
-            return next()
-        case .continuation:
-            guard var f = fragments else { return .fail(code: 1002) }
-            f.append(data)
-            if fin {
-                fragments = nil
-                return .message(f)
+        while true {
+            let b = [UInt8](buffer.prefix(14))
+            guard b.count >= 2 else { return nil }
+            let fin = b[0] & 0x80 != 0
+            guard b[0] & 0x70 == 0 else { return .fail(code: 1002) }  // no extensions negotiated
+            guard let opcode = WebSocketFrame.Opcode(rawValue: b[0] & 0x0F) else { return .fail(code: 1002) }
+            guard b[1] & 0x80 != 0 else { return .fail(code: 1002) }  // clients must mask
+            var length = UInt64(b[1] & 0x7F)
+            var offset = 2
+            if length == 126 {
+                guard b.count >= 4 else { return nil }
+                length = UInt64(b[2]) << 8 | UInt64(b[3])
+                offset = 4
+            } else if length == 127 {
+                guard b.count >= 10 else { return nil }
+                length = b[2..<10].reduce(0) { $0 << 8 | UInt64($1) }
+                offset = 10
             }
-            fragments = f
-            return next()
+            let isControl = opcode.rawValue & 0x08 != 0
+            if isControl, !fin || length > 125 { return .fail(code: 1002) }
+            let pending = UInt64(fragments?.count ?? 0)
+            if !isControl, length > UInt64(maxMessage) || pending + length > UInt64(maxMessage) { return .fail(code: 1009) }
+            guard b.count >= offset + 4 else { return nil }
+            let mask = Array(b[offset..<(offset + 4)])
+            offset += 4
+            let total = offset + Int(length)
+            guard buffer.count >= total else { return nil }
+
+            var payload = [UInt8](buffer[(buffer.startIndex + offset)..<(buffer.startIndex + total)])
+            for i in payload.indices { payload[i] ^= mask[i & 3] }
+            buffer.removeFirst(total)
+            let data = Data(payload)
+
+            switch opcode {
+            case .ping: return .ping(data)
+            case .pong: return .pong
+            case .close: return .closed
+            case .text, .binary:
+                guard fragments == nil else { return .fail(code: 1002) }
+                if fin { return .message(data) }
+                fragments = data
+            case .continuation:
+                guard var f = fragments else { return .fail(code: 1002) }
+                f.append(data)
+                if fin {
+                    fragments = nil
+                    return .message(f)
+                }
+                fragments = f
+            }
         }
     }
 }
