@@ -1,3 +1,4 @@
+#if os(macOS)
 import DeckProtocol
 import Foundation
 
@@ -186,3 +187,4 @@ public actor ButtonRunner {
         return await executor.perform(def.action)
     }
 }
+#endif

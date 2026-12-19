@@ -1,3 +1,4 @@
+#if os(macOS)
 import DeckProtocol
 import Foundation
 
@@ -86,3 +87,4 @@ public enum AgentConfigStore {
         try SecureFile.write(try SecureFile.encoder.encode(config), to: paths.config)
     }
 }
+#endif

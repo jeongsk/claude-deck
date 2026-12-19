@@ -1,3 +1,4 @@
+#if os(macOS)
 import DeckProtocol
 import Foundation
 
@@ -266,3 +267,4 @@ public actor AgentHub {
         notify()
     }
 }
+#endif

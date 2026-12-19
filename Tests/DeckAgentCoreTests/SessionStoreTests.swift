@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 import Testing
 @testable import DeckAgentCore
@@ -223,3 +224,4 @@ import DeckProtocol
         #expect(s.apply(e, now: t0).isEmpty)
     }
 }
+#endif

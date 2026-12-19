@@ -1,3 +1,4 @@
+#if os(macOS)
 import DeckProtocol
 import Foundation
 import Network
@@ -341,3 +342,4 @@ final class ConnIdBox: @unchecked Sendable {
     func get() -> UUID? { lock.lock(); defer { lock.unlock() }; return id }
 }
 
+#endif

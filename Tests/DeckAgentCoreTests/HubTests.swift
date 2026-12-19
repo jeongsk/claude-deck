@@ -1,3 +1,4 @@
+#if os(macOS)
 import CryptoKit
 import Foundation
 import Testing
@@ -337,3 +338,4 @@ import DeckProtocol
         #expect(parse(String(repeating: "a", count: 2000)) == .failure(431))
     }
 }
+#endif

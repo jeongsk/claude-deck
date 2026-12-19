@@ -1,3 +1,4 @@
+#if os(macOS)
 import Foundation
 
 /// One CodeIsland webhook delivery, reduced to the fields claude-deck uses.
@@ -153,3 +154,4 @@ public enum HookEventParser {
         return f.date(from: s)
     }
 }
+#endif

@@ -38,3 +38,32 @@ targets:
         # Not sandboxed: it posts key events, launches apps and runs
         # commands the user registered in buttons.json.
         ENABLE_APP_SANDBOX: NO
+  ClaudeDeck:
+    type: application
+    platform: iOS
+    sources: [ClaudeDeck]
+    dependencies:
+      - package: ClaudeDeckKit
+        product: DeckClientCore
+    info:
+      path: ClaudeDeck/Info.plist
+      properties:
+        CFBundleDisplayName: Claude Deck
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: Mac 에이전트가 보여 주는 페어링 QR 코드를 읽습니다.
+        NSLocalNetworkUsageDescription: Tailscale 주소로 Mac 에이전트에 연결합니다.
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.claudedeck.pair
+            CFBundleURLSchemes: [claudedeck]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            ts.net:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.claudedeck.app
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic

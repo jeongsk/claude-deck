@@ -1,3 +1,4 @@
+#if os(macOS)
 #if canImport(AppKit)
 import AppKit
 import ApplicationServices
@@ -165,3 +166,4 @@ final class OutputCollector: @unchecked Sendable {
         return s.count > n ? "…" + String(s.suffix(n)) : s
     }
 }
+#endif
