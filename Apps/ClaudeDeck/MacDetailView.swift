@@ -214,6 +214,7 @@ struct ButtonGrid: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: connection.columns), spacing: 12) {
                 ForEach(connection.buttons) { b in
                     DeckKey(button: b, running: running.contains(b.id)) { press(b) }
+                        .accessibilityIdentifier("deckKey.\(b.id)")
                         .disabled(!connection.state.isConnected || running.contains(b.id))
                 }
             }
@@ -228,6 +229,7 @@ struct ButtonGrid: View {
                     .foregroundStyle(toast.ok ? Color.green : Color.red)
                     .padding(.bottom, 20)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .accessibilityIdentifier("buttonToast")
             }
         }
         .animation(.default, value: toast?.text)
@@ -253,18 +255,25 @@ struct DeckKey: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 8) {
-                if running {
-                    ProgressView().tint(.white)
-                } else {
-                    Image(systemName: button.symbol ?? "square.fill").font(.title)
+            RoundedRectangle(cornerRadius: 18)
+                .fill(Color(hex: button.color) ?? .accentColor)
+                .aspectRatio(1, contentMode: .fit)
+                .overlay {
+                    VStack(spacing: 8) {
+                        if running {
+                            ProgressView().tint(.white)
+                        } else {
+                            Image(systemName: button.symbol ?? "square.fill").font(.title)
+                        }
+                        Text(button.title)
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.7)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(8)
+                    .foregroundStyle(.white)
                 }
-                Text(button.title).font(.caption.weight(.semibold)).lineLimit(2).multilineTextAlignment(.center)
-            }
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .aspectRatio(1, contentMode: .fit)
-            .background(Color(hex: button.color) ?? .accentColor, in: RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(button.title)

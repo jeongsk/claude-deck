@@ -19,6 +19,7 @@ struct LoggingExecutor: ButtonExecutor {
     }
 }
 
+setvbuf(stdout, nil, _IOLBF, 0)  // line-buffered, so scripts can read the log live
 var args = Array(CommandLine.arguments.dropFirst())
 @MainActor func take(_ flag: String) -> String? {
     guard let i = args.firstIndex(of: flag), i + 1 < args.count else { return nil }

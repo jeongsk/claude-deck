@@ -67,3 +67,16 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.claudedeck.app
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
+    scheme:
+      testTargets: [ClaudeDeckUITests]
+  ClaudeDeckUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ClaudeDeckUITests]
+    dependencies:
+      - target: ClaudeDeck
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.claudedeck.app.uitests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
