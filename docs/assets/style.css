@@ -358,6 +358,7 @@ details.cf summary span{font-size:12px;color:var(--perm);border:1px solid #ffb54
   .flow,.play{padding:20px}
   .hero-facts{gap:20px}
 }
+@media (max-width:360px){h1{font-size:36px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .reveal{opacity:1;transform:none}
