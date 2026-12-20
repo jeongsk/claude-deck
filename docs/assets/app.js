@@ -126,7 +126,7 @@
   /* ---------- scramble the gradient headline once ---------- */
   const scr = $("[data-scramble]");
   if (scr && !reduce) {
-    const final = scr.textContent, chars = "▚▞▛▜▙▟░▒▓#$%&*";
+    const final = scr.textContent, chars = "ABCDEFGHKMNOPRSUVXZ";
     let f = 0;
     const tick = () => {
       f++;
