@@ -1,5 +1,8 @@
-// Draws the iOS app icon (1024x1024, opaque PNG).
-// Usage: swift scripts/make-app-icon.swift Apps/ClaudeDeck/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+// Draws the app icons as 1024x1024 PNGs.
+//   iOS (opaque, full bleed; iOS masks the corners):
+//     swift scripts/make-app-icon.swift Apps/ClaudeDeck/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+//   macOS (transparent margin, rounded body and shadow, per the macOS icon grid):
+//     swift scripts/make-app-icon.swift <out.png> mac
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -7,9 +10,10 @@ import UniformTypeIdentifiers
 
 let S: CGFloat = 1024
 let out = CommandLine.arguments[1]
+let mac = CommandLine.arguments.dropFirst(2).first == "mac"
 let cs = CGColorSpace(name: CGColorSpace.sRGB)!
 let ctx = CGContext(data: nil, width: Int(S), height: Int(S), bitsPerComponent: 8, bytesPerRow: 0, space: cs,
-                    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+                    bitmapInfo: (mac ? CGImageAlphaInfo.premultipliedLast : CGImageAlphaInfo.noneSkipLast).rawValue)!
 // top-left origin
 ctx.translateBy(x: 0, y: S); ctx.scaleBy(x: 1, y: -1)
 
@@ -22,6 +26,19 @@ func grad(_ a: CGColor, _ b: CGColor, in rect: CGRect, path: CGPath? = nil) {
     let g = CGGradient(colorsSpace: cs, colors: [a, b] as CFArray, locations: [0, 1])!
     ctx.drawLinearGradient(g, start: CGPoint(x: rect.minX, y: rect.minY), end: CGPoint(x: rect.maxX * 0.35 + rect.minX * 0.65, y: rect.maxY), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
     ctx.restoreGState()
+}
+
+if mac {
+    // macOS icon grid: 824pt body centred on the 1024 canvas, continuous-looking corners.
+    let body = CGRect(x: 100, y: 100, width: 824, height: 824)
+    let bodyPath = CGPath(roundedRect: body, cornerWidth: 185, cornerHeight: 185, transform: nil)
+    ctx.saveGState()
+    ctx.setShadow(offset: CGSize(width: 0, height: 12), blur: 28, color: c(0x000000, 0.35))
+    ctx.addPath(bodyPath); ctx.setFillColor(c(0x15151A)); ctx.fillPath()
+    ctx.restoreGState()
+    ctx.addPath(bodyPath); ctx.clip()
+    ctx.translateBy(x: body.minX, y: body.minY)
+    ctx.scaleBy(x: body.width / S, y: body.height / S)
 }
 
 // background
