@@ -8,6 +8,8 @@ Stream Deck 같은 iPhone 앱으로 여러 Mac의 Claude Code 진행 상황을 �
 
 설계는 [docs/DESIGN.md](docs/DESIGN.md), 설치·설정 절차는 [docs/SETUP.md](docs/SETUP.md)에 있습니다.
 
+홈페이지: https://jeongsk.github.io/claude-deck/ (GitHub Pages, `main` 브랜치의 `docs/`. 글꼴 subset은 `scripts/site-font.sh`로 다시 만듭니다.)
+
 ## 개발
 
 ```sh

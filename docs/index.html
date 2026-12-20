@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude Deck · 주머니 속 Claude Code 상황판</title>
+<meta name="description" content="Stream Deck 같은 iPhone 앱으로 여러 Mac의 Claude Code 세션 상태를 실시간으로 보고, Mac에 등록한 버튼을 누릅니다. QR 페어링, 기기별 P-256 서명, Tailscale 우선 연결.">
+<meta name="keywords" content="Claude Code, Stream Deck, iPhone, Mac, Tailscale, Cloudflare Tunnel, SwiftUI, CodeIsland">
+<meta name="theme-color" content="#0b0b12">
+<link rel="canonical" href="https://jeongsk.github.io/claude-deck/">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/og.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Claude Deck">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="Claude Deck · 주머니 속 Claude Code 상황판">
+<meta property="og:description" content="여러 Mac의 Claude Code 세션을 iPhone에서 실시간으로 보고, 스트림덱처럼 버튼을 누르세요.">
+<meta property="og:url" content="https://jeongsk.github.io/claude-deck/">
+<meta property="og:image" content="https://jeongsk.github.io/claude-deck/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Claude Deck · 주머니 속 Claude Code 상황판">
+<meta name="twitter:description" content="여러 Mac의 Claude Code 세션을 iPhone에서 실시간으로 보고, 스트림덱처럼 버튼을 누르세요.">
+<meta name="twitter:image" content="https://jeongsk.github.io/claude-deck/assets/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Claude Deck","applicationCategory":"DeveloperApplication","operatingSystem":"iOS 17, macOS 14","softwareVersion":"0.1.0","url":"https://jeongsk.github.io/claude-deck/","codeRepository":"https://github.com/jeongsk/claude-deck","description":"여러 Mac의 Claude Code 세션 상태를 iPhone에서 실시간으로 보고 Mac에 등록한 버튼을 누르는 앱"}
+</script>
+<link rel="preload" href="assets/deck-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Claude Deck 처음으로">
+    <img src="assets/favicon.svg" alt="" width="28" height="28"><span>Claude Deck</span>
+  </a>
+  <nav aria-label="주요 메뉴">
+    <a href="#features">기능</a>
+    <a href="#how">작동 방식</a>
+    <a href="#install">설치</a>
+    <a href="#guide">사용 가이드</a>
+    <a href="#buttons">버튼 만들기</a>
+    <a href="#faq">문제 해결</a>
+  </nav>
+  <a class="gh" href="https://github.com/jeongsk/claude-deck" rel="noopener">
+    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+    <span>GitHub</span>
+  </a>
+</header>
+
+<main id="main">
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-copy">
+    <p class="pill reveal"><span class="dot"></span>v0.1.0 · iOS 17+ · macOS 14+</p>
+    <h1 class="reveal">
+      <span class="line">책상 위 Mac의</span>
+      <span class="line grad" data-scramble>Claude Code를,</span>
+      <span class="line">주머니 속에서.</span>
+    </h1>
+    <p class="lead reveal">Claude Deck은 Stream Deck 같은 iPhone 앱이에요. 여러 Mac에서 돌아가는 Claude Code 세션이 지금 일하는지, 승인을 기다리는지 실시간으로 보여 주고, Mac에 미리 등록한 버튼을 폰에서 누를 수 있어요.</p>
+    <div class="cta reveal">
+      <a class="btn primary magnetic" href="#install"><span>설치 방법 보기</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn ghost magnetic" href="https://github.com/jeongsk/claude-deck" rel="noopener"><span>소스 코드</span></a>
+    </div>
+    <ul class="hero-facts reveal" aria-label="핵심 특징">
+      <li><b>6가지</b>세션 상태</li>
+      <li><b>4종</b>버튼 동작</li>
+      <li><b>2개</b>연결 경로</li>
+    </ul>
+  </div>
+
+  <div class="hero-stage reveal" aria-label="iPhone 앱 미리보기 (직접 눌러 볼 수 있어요)">
+    <div class="orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="phone" id="phone">
+      <div class="phone-glare" aria-hidden="true"></div>
+      <div class="island" aria-hidden="true"></div>
+      <div class="screen">
+        <div class="statusbar" aria-hidden="true"><span id="clock">9:41</span><span class="sb-icons">●●● ▲ ▮</span></div>
+        <div class="app-head">
+          <div>
+            <p class="app-sub">MacBook Pro</p>
+            <p class="app-title">세션</p>
+          </div>
+          <span class="route-badge" id="phoneRoute"><i></i>Tailscale</span>
+        </div>
+        <div class="seg" role="tablist" aria-label="보기">
+          <button role="tab" aria-selected="true" data-tab="sessions" class="on">세션</button>
+          <button role="tab" aria-selected="false" data-tab="buttons">버튼</button>
+          <span class="seg-pill" aria-hidden="true"></span>
+        </div>
+        <div class="tabview" id="tab-sessions">
+          <p class="host-label">local · MacBook Pro</p>
+          <div class="cards" id="sessionCards"></div>
+          <p class="host-label">mac-mini</p>
+          <div class="cards" id="sessionCards2"></div>
+        </div>
+        <div class="tabview hidden" id="tab-buttons">
+          <div class="grid" id="phoneGrid"></div>
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="stage-hint">화면 속 탭과 버튼을 눌러 보세요</p>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>QR 페어링</span><span>기기별 P-256 서명</span><span>Tailscale 우선</span><span>Cloudflare Tunnel 대체 경로</span><span>셸 없는 명령 실행</span><span>버튼 정의는 Mac에만</span><span>실시간 WebSocket</span><span>여러 Mac · 여러 호스트</span>
+    <span>QR 페어링</span><span>기기별 P-256 서명</span><span>Tailscale 우선</span><span>Cloudflare Tunnel 대체 경로</span><span>셸 없는 명령 실행</span><span>버튼 정의는 Mac에만</span><span>실시간 WebSocket</span><span>여러 Mac · 여러 호스트</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <header class="sec-head reveal">
+    <p class="eyebrow">기능</p>
+    <h2>자리를 비워도, 흐름은 놓치지 않게</h2>
+    <p>긴 작업을 걸어 두고 커피를 내리러 갔을 때, Claude Code가 승인을 기다리는지 이미 끝났는지 폰에서 바로 보여요.</p>
+  </header>
+  <div class="bento">
+    <article class="tile t-wide glow reveal">
+      <div class="tile-copy">
+        <h3>실시간 세션 카드</h3>
+        <p>프로젝트, 상태, 마지막 프롬프트, 승인·질문 대기, 경과 시간을 카드 하나에 담아요. 원격 호스트의 세션은 Mac 카드 안에서 호스트별로 묶여요.</p>
+      </div>
+      <div class="chips" aria-label="세션 상태 6가지">
+        <span class="chip s-idle">입력 대기</span>
+        <span class="chip s-working">작업 중</span>
+        <span class="chip s-perm">승인 요청</span>
+        <span class="chip s-question">질문</span>
+        <span class="chip s-compact">압축 중</span>
+        <span class="chip s-ended">종료</span>
+      </div>
+    </article>
+    <article class="tile glow reveal">
+      <div class="mini-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h3>스트림덱식 버튼</h3>
+      <p>앱 열기, URL 열기, 단축키, 등록한 명령. 폰은 버튼 ID만 보내고, 실제 동작은 Mac의 <code>buttons.json</code>에만 있어요.</p>
+    </article>
+    <article class="tile glow reveal">
+      <div class="macs" aria-hidden="true"><span>MacBook Pro</span><span>Mac mini</span><span>iMac</span></div>
+      <h3>여러 Mac 한곳에</h3>
+      <p>Mac마다 에이전트를 두고 페어링하면 목록에 쌓여요. 이름, 연결 경로, 세션 수, 대기 건수가 한눈에 보여요.</p>
+    </article>
+    <article class="tile t-wide glow reveal">
+      <div class="tile-copy">
+        <h3>안전하게 연결</h3>
+        <p>QR의 1회용 코드(5분, 한 번만)로 페어링하고, 이후 연결마다 iPhone이 Mac별 P-256 키로 서명해요. 개인키는 폰 밖으로 나가지 않고, 서명에 경로 이름이 들어가 다른 경로에서 다시 쓸 수 없어요.</p>
+      </div>
+      <div class="lock" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff8a5b"/><stop offset="1" stop-color="#a879ff"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="54" fill="none" stroke="url(#lg)" stroke-width="2" stroke-dasharray="6 10" class="spin"/>
+          <rect x="36" y="52" width="48" height="40" rx="10" fill="none" stroke="url(#lg)" stroke-width="4"/>
+          <path d="M45 52v-8a15 15 0 0130 0v8" fill="none" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" class="shackle"/>
+          <circle cx="60" cy="72" r="5" fill="url(#lg)"/></svg>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <header class="sec-head reveal">
+    <p class="eyebrow">작동 방식</p>
+    <h2>웹훅이 들어오고, 카드가 바뀌고, 버튼이 돌아가요</h2>
+    <p>CodeIsland가 보내는 웹훅을 Mac 에이전트가 모아 iPhone에 WebSocket으로 밀어 줘요. 아래 단추로 직접 흘려 보세요.</p>
+  </header>
+
+  <div class="flow reveal">
+    <div class="route-toggle" role="radiogroup" aria-label="연결 경로">
+      <button role="radio" aria-checked="true" data-route="tailscale" class="on">Tailscale</button>
+      <button role="radio" aria-checked="false" data-route="cloudflare">Cloudflare Tunnel</button>
+      <span class="rt-pill" aria-hidden="true"></span>
+    </div>
+
+    <svg class="diagram" viewBox="0 0 960 300" role="img" aria-labelledby="diaTitle">
+      <title id="diaTitle">CodeIsland에서 Mac 에이전트를 거쳐 iPhone으로 이어지는 연결도</title>
+      <defs>
+        <linearGradient id="wire" x1="0" x2="1"><stop offset="0" stop-color="#ff8a5b"/><stop offset="1" stop-color="#a879ff"/></linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path id="p1" d="M210 150 C 270 150, 300 150, 370 150" class="wire"/>
+      <path id="p2" class="wire route-ts" d="M590 150 C 660 150, 690 150, 750 150"/>
+      <path id="p3" class="wire route-cf" d="M590 150 C 620 60, 720 60, 750 150"/>
+      <g class="node" transform="translate(40 95)"><rect width="170" height="110" rx="18"/><text x="85" y="46" class="n-title">CodeIsland</text><text x="85" y="72" class="n-sub">Claude Code 훅</text></g>
+      <g class="node core" transform="translate(370 80)"><rect width="220" height="140" rx="22"/><text x="110" y="50" class="n-title">Mac 에이전트</text><text x="110" y="76" class="n-sub">메뉴 막대 앱</text><text x="110" y="104" class="n-mono">세션 저장소 · 버튼 실행기</text></g>
+      <g class="node" transform="translate(750 85)"><rect width="170" height="130" rx="26"/><text x="85" y="56" class="n-title">iPhone</text><text x="85" y="82" class="n-sub">Claude Deck 앱</text></g>
+      <text x="290" y="132" class="w-label">POST 127.0.0.1:8786</text>
+      <text x="670" y="132" class="w-label route-ts">ws:// tailnet:8787</text>
+      <text x="670" y="52" class="w-label route-cf">wss:// cloudflared → :8788</text>
+      <g id="packets"></g>
+    </svg>
+
+    <div class="flow-actions">
+      <button class="btn small" data-fire="hook">웹훅 보내기 ▶</button>
+      <button class="btn small" data-fire="press">◀ 버튼 누르기</button>
+    </div>
+    <ol class="log" id="flowLog" aria-live="polite"></ol>
+  </div>
+
+  <div class="steps3">
+    <div class="s3 reveal"><span class="num">01</span><h3>웹훅 수신</h3><p>CodeIsland 설정의 Webhook을 켜고 에이전트 주소를 넣어요. 토큰은 URL 경로에 들어가고, 웹훅은 127.0.0.1을 벗어나지 않아요.</p></div>
+    <div class="s3 reveal"><span class="num">02</span><h3>상태 정리</h3><p>에이전트가 이벤트를 세션 상태로 바꿔 메모리에 들고 있다가, 연결된 iPhone에 바로 보내요.</p></div>
+    <div class="s3 reveal"><span class="num">03</span><h3>경로 선택</h3><p>iPhone은 Tailscale을 먼저 3초 시도하고, 안 되면 등록된 Cloudflare Tunnel로 붙어요. 터널에 있는 동안 60초마다 Tailscale로 돌아갈 수 있는지 봐요.</p></div>
+  </div>
+</section>
+
+<!-- STATE PLAYGROUND -->
+<section class="section" id="states">
+  <header class="sec-head reveal">
+    <p class="eyebrow">세션 상태</p>
+    <h2>이벤트를 눌러서 카드가 어떻게 바뀌는지 보세요</h2>
+    <p>에이전트가 Claude Code 훅 이벤트를 상태로 바꾸는 규칙 그대로예요.</p>
+  </header>
+  <div class="play reveal">
+    <div class="events" id="events" aria-label="훅 이벤트">
+      <button data-ev="SessionStart">SessionStart</button>
+      <button data-ev="UserPromptSubmit">UserPromptSubmit</button>
+      <button data-ev="PermissionRequest">PermissionRequest</button>
+      <button data-ev="AskUserQuestion">PermissionRequest (AskUserQuestion)</button>
+      <button data-ev="PreCompact">PreCompact</button>
+      <button data-ev="PostCompact">PostCompact</button>
+      <button data-ev="Stop">Stop</button>
+      <button data-ev="SessionEnd">SessionEnd</button>
+    </div>
+    <div class="play-card-wrap">
+      <div class="scard big" id="playCard"></div>
+      <p class="play-note" id="playNote">SessionStart부터 눌러 보세요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section class="section" id="install">
+  <header class="sec-head reveal">
+    <p class="eyebrow">설치</p>
+    <h2>다섯 단계면 첫 카드가 떠요</h2>
+    <p>아직 App Store나 TestFlight 배포판은 없어요. 지금은 저장소를 받아 Xcode로 직접 빌드해서 설치해요.</p>
+  </header>
+
+  <div class="req reveal">
+    <div><b>Mac</b><span>macOS 14 이상 · Xcode 26 이상 · XcodeGen</span></div>
+    <div><b>iPhone</b><span>iOS 17 이상 · Tailscale 앱</span></div>
+    <div><b>이벤트 소스</b><span>CodeIsland 앱 (Webhook 기능)</span></div>
+    <div><b>네트워크</b><span>같은 tailnet, 또는 Cloudflare Tunnel</span></div>
+  </div>
+
+  <ol class="stepper" id="stepper">
+    <li class="step reveal">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>저장소 받고 프로젝트 만들기</h3>
+        <p>서명용 팀 ID를 <code>Apps/Local.xcconfig</code>에 한 줄 적어요. 이 파일은 커밋되지 않아요.</p>
+        <div class="code"><button class="copy" aria-label="복사">복사</button><pre><code>brew install xcodegen
+git clone https://github.com/jeongsk/claude-deck.git
+cd claude-deck
+echo 'DEVELOPMENT_TEAM = &lt;팀 ID&gt;' &gt; Apps/Local.xcconfig
+cd Apps &amp;&amp; xcodegen generate   # ClaudeDeck.xcodeproj 생성</code></pre></div>
+      </div>
+    </li>
+    <li class="step reveal">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>Mac 에이전트 설치 (Mac마다)</h3>
+        <p>Xcode에서 <code>ClaudeDeckAgent</code> 스킴을 Release로 빌드해 <code>/Applications</code>에 넣고 실행해요. 메뉴 막대에 격자 아이콘이 생기고, 메뉴에 <code>Tailscale 100.x.x.x:8787</code>이 보이면 정상이에요.</p>
+        <ul class="ticks">
+          <li>macOS 방화벽이 물으면 <b>들어오는 연결 허용</b>을 눌러요.</li>
+          <li>단축키 버튼을 쓰려면 메뉴의 “손쉬운 사용 권한 요청…”으로 권한을 켜요.</li>
+          <li>로그인 때 자동 실행하려면 시스템 설정 → 일반 → 로그인 항목에 추가해요.</li>
+        </ul>
+        <details class="more"><summary>처음 실행하면 생기는 파일</summary>
+          <p><code>~/Library/Application Support/ClaudeDeck/</code> 안에 모두 0600 권한으로 생겨요.</p>
+          <ul><li><code>config.json</code> 에이전트 ID, 포트(8787·8786·8788), 웹훅 토큰</li><li><code>buttons.json</code> 예시 버튼 4개</li><li><code>devices.json</code> 페어링한 iPhone의 공개키</li></ul>
+        </details>
+      </div>
+    </li>
+    <li class="step reveal">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>CodeIsland 웹훅 켜기</h3>
+        <p>CodeIsland가 도는 Mac에도 에이전트를 실행하고, 메뉴의 “웹훅 URL 복사”로 주소를 가져와요. <code>~/.claude/settings.json</code>이나 CodeIsland 훅은 건드리지 않아요.</p>
+        <div class="code"><button class="copy" aria-label="복사">복사</button><pre><code># CodeIsland → 설정 → Behavior → Webhook
+URL:    http://127.0.0.1:8786/hook/&lt;토큰&gt;
+필터:   SessionStart,UserPromptSubmit,Notification,PermissionRequest,PreCompact,PostCompact,Stop,SessionEnd</code></pre></div>
+        <p class="muted">Claude Code에 프롬프트를 하나 보내고, 에이전트 메뉴의 “마지막 웹훅” 시각이 바뀌는지 확인해요.</p>
+      </div>
+    </li>
+    <li class="step reveal">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h3>iPhone 앱 설치</h3>
+        <p>iPhone에서 Tailscale을 켜고 같은 tailnet에 로그인해요. Xcode에서 <code>ClaudeDeck</code> 스킴을 고르고 내 iPhone으로 Run 하면 설치돼요. 처음 열 때 카메라와 로컬 네트워크 권한을 허용해요.</p>
+      </div>
+    </li>
+    <li class="step reveal">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h3>QR로 페어링 (Mac마다 한 번)</h3>
+        <div class="pair-demo">
+          <div class="qr" aria-hidden="true" id="qr"></div>
+          <ol>
+            <li>Mac 메뉴 막대 → <b>iPhone 연결…</b> → QR이 떠요 (5분, 1회용).</li>
+            <li>iPhone 앱 <b>+</b> → QR 스캔. 카메라 대신 “링크 복사”한 값을 붙여 넣어도 돼요.</li>
+            <li>앱의 경로 배지가 <b>Tailscale</b>이 되면 끝이에요.</li>
+          </ol>
+        </div>
+      </div>
+    </li>
+  </ol>
+
+  <details class="cf reveal">
+    <summary><span>선택</span> Tailscale이 없을 때: Cloudflare Tunnel 대체 경로</summary>
+    <div class="cf-body">
+      <p>Cloudflare Access 서비스 토큰과 <code>cloudflared</code>로 <code>wss://deck-&lt;mac&gt;.&lt;도메인&gt;/ws</code>를 열어요. Access JWT 검증은 cloudflared가 맡고, 통과한 요청만 <code>127.0.0.1:8788</code>로 들어와요.</p>
+      <div class="code"><button class="copy" aria-label="복사">복사</button><pre><code>brew install cloudflared
+cloudflared tunnel login
+cloudflared tunnel create claude-deck-&lt;mac&gt;
+cloudflared tunnel route dns claude-deck-&lt;mac&gt; deck-&lt;mac&gt;.&lt;도메인&gt;</code></pre></div>
+      <p>에이전트 <code>config.json</code>에 <code>"tunnel": { "enabled": true, "port": 8788, "hostname": "deck-&lt;mac&gt;.&lt;도메인&gt;" }</code>을 넣고 한 번 다시 페어링하면, 서비스 토큰은 iPhone Keychain에만 저장돼요. 자세한 순서는 <a href="https://github.com/jeongsk/claude-deck/blob/main/docs/SETUP.md#7-cloudflare-tunnel-대체-경로-선택-승인-필요" rel="noopener">SETUP.md 7절</a>에 있어요.</p>
+    </div>
+  </details>
+</section>
+
+<!-- GUIDE -->
+<section class="section" id="guide">
+  <header class="sec-head reveal">
+    <p class="eyebrow">사용 가이드</p>
+    <h2>앱에서 보이는 것들</h2>
+  </header>
+  <div class="guide">
+    <div class="g-list" role="tablist" aria-label="사용 가이드 항목" id="guideTabs">
+      <button role="tab" aria-selected="true" class="on" data-g="0"><b>Mac 목록</b><span>이름 · 경로 · 세션 수 · 대기 건수</span></button>
+      <button role="tab" aria-selected="false" data-g="1"><b>세션 탭</b><span>호스트별 카드와 대기 정보</span></button>
+      <button role="tab" aria-selected="false" data-g="2"><b>버튼 탭</b><span>눌러서 Mac에서 실행</span></button>
+      <button role="tab" aria-selected="false" data-g="3"><b>경로 배지</b><span>Tailscale · Cloudflare · 오프라인</span></button>
+      <button role="tab" aria-selected="false" data-g="4"><b>해제와 다시 페어링</b><span>기기 키 관리</span></button>
+    </div>
+    <div class="g-panel" id="guidePanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- BUTTON BUILDER -->
+<section class="section" id="buttons">
+  <header class="sec-head reveal">
+    <p class="eyebrow">버튼 만들기</p>
+    <h2>buttons.json, 눈으로 보면서 쓰기</h2>
+    <p>값을 바꾸면 버튼 모양과 JSON이 같이 바뀌어요. 다 되면 복사해서 Mac의 <code>buttons.json</code>에 붙여 넣으세요. 저장하면 15초 안에 연결된 iPhone에 반영돼요.</p>
+  </header>
+  <div class="builder reveal">
+    <form class="b-form" id="bForm" autocomplete="off">
+      <label>제목<input name="title" value="PR 목록" maxlength="24"></label>
+      <label>ID<input name="id" value="pr-list" maxlength="32" pattern="[a-z0-9\-]+"></label>
+      <label>SF Symbol<input name="symbol" value="arrow.triangle.pull" maxlength="48"></label>
+      <label>색<input name="color" type="color" value="#6e56cf"></label>
+      <fieldset class="types">
+        <legend>동작</legend>
+        <label><input type="radio" name="type" value="openApp">앱 열기</label>
+        <label><input type="radio" name="type" value="openURL" checked>URL 열기</label>
+        <label><input type="radio" name="type" value="shortcut">단축키</label>
+        <label><input type="radio" name="type" value="command">명령</label>
+      </fieldset>
+      <div class="t-fields" data-for="openApp"><label>bundleId<input name="bundleId" value="com.apple.Terminal"></label></div>
+      <div class="t-fields" data-for="openURL"><label>url<input name="url" value="https://github.com/pulls"></label></div>
+      <div class="t-fields" data-for="shortcut"><label>key<input name="key" value="space"></label>
+        <div class="mods"><span>modifiers</span><label><input type="checkbox" name="mod" value="cmd" checked>cmd</label><label><input type="checkbox" name="mod" value="shift">shift</label><label><input type="checkbox" name="mod" value="option">option</label><label><input type="checkbox" name="mod" value="control">control</label></div></div>
+      <div class="t-fields" data-for="command"><label>executable<input name="executable" value="/usr/bin/say"></label><label>arguments (쉼표로 구분)<input name="arguments" value="done"></label><label>timeoutSeconds<input name="timeout" type="number" min="1" max="300" value="10"></label></div>
+    </form>
+    <div class="b-out">
+      <div class="b-preview"><button type="button" class="key" id="bKey"><span class="k-ico" id="bIco"></span><span id="bTitle">PR 목록</span></button></div>
+      <div class="code"><button class="copy" aria-label="복사">복사</button><pre><code id="bJson"></code></pre></div>
+      <ul class="b-notes">
+        <li><code>command</code>는 셸 없이 바로 실행돼요. 셸이 필요하면 <code>/bin/zsh</code>와 <code>-lc</code>를 직접 적어요.</li>
+        <li>타임아웃은 기본 30초, 최대 300초예요. 결과에는 출력의 마지막 500자만 담겨요.</li>
+        <li><code>shortcut</code>은 손쉬운 사용 권한이 있어야 해요.</li>
+        <li>파일 권한은 0600을 유지해요. 그룹·전체 쓰기 가능하면 에이전트가 읽지 않아요.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- NOT YET -->
+<section class="section" id="roadmap">
+  <header class="sec-head reveal">
+    <p class="eyebrow">이번 버전에 없는 것</p>
+    <h2>솔직하게 적어 둘게요</h2>
+    <p>v1 설계에서 다음 단계로 미룬 기능이에요. 아직 앱에 없어요.</p>
+  </header>
+  <ul class="notyet">
+    <li class="reveal"><b>폰에서 권한 승인</b><span>승인은 지금처럼 Mac 터미널에서 해요. 폰은 “승인 요청됨”을 보여 줄 뿐이에요.</span></li>
+    <li class="reveal"><b>백그라운드 푸시 · Live Activity</b><span>앱이 화면에 있을 때만 연결을 유지해요.</span></li>
+    <li class="reveal"><b>폰에서 버튼 편집</b><span>버튼은 Mac의 buttons.json에서만 고쳐요.</span></li>
+    <li class="reveal"><b>Windows · Linux 에이전트</b><span>에이전트는 macOS 전용이에요.</span></li>
+    <li class="reveal"><b>도구 단위 진행 표시</b><span>지금 어떤 명령을 실행 중인지는 보이지 않아요.</span></li>
+  </ul>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <header class="sec-head reveal">
+    <p class="eyebrow">문제 해결</p>
+    <h2>막히면 여기부터</h2>
+  </header>
+  <div class="faq">
+    <details class="reveal"><summary>앱이 계속 “오프라인”이에요</summary><p>iPhone의 Tailscale이 켜져 있는지, Mac 메뉴에 Tailscale 주소가 보이는지, <code>config.json</code>의 <code>wsPort</code>가 다른 앱과 겹치지 않는지 봐요. 그래도 안 되면 다른 tailnet 기기에서 아래 명령으로 확인해요. 정상이면 약 5초 뒤 <code>HTTP/1.1 101</code>과 <code>"type":"hello"</code> 두 줄이 나와요.</p>
+      <div class="code"><button class="copy" aria-label="복사">복사</button><pre><code>curl -s -i -m 5 -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
+  -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' \
+  http://&lt;Mac의 tailnet 주소&gt;:8787/ws | grep -a -o -E 'HTTP/1\.1 [0-9]{3} [A-Za-z ]+|"type":"hello"'</code></pre></div>
+      <p>아무것도 안 나오면 대개 macOS 방화벽이에요. 방화벽 옵션에서 Claude Deck Agent를 “들어오는 연결 허용”으로 둬요.</p></details>
+    <details class="reveal"><summary>“다시 페어링 필요”가 떠요</summary><p>Mac에서 이 기기를 해제했거나 iPhone의 키가 없어진 경우예요. 키는 기기 백업으로 옮겨지지 않아서, 폰을 바꾸면 Mac마다 다시 페어링해요.</p></details>
+    <details class="reveal"><summary>세션이 안 보여요</summary><p>CodeIsland 웹훅이 켜져 있는지, URL이 에이전트 메뉴의 값과 같은지, 메뉴의 “마지막 웹훅” 시각이 바뀌는지 봐요. 기본으로는 <code>source</code>가 claude인 이벤트만 받아요.</p></details>
+    <details class="reveal"><summary>승인 요청이 안 사라져요</summary><p>웹훅에 승인 완료 신호가 없어서, 다음 이벤트(프롬프트 전송, Stop, 압축 등)가 올 때까지 남아요. 10분이 지나면 카드가 흐리게 표시돼요. 웹훅은 CodeIsland 자동 승인 판단보다 먼저 나가서, 승인 요청이 떴다고 꼭 사람이 기다리는 건 아니에요.</p></details>
+    <details class="reveal"><summary>단축키 버튼이 실패해요</summary><p>시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 Claude Deck Agent를 켜요. 앱을 다시 빌드해 서명이 바뀌면 다시 켜야 할 수 있어요.</p></details>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final reveal">
+  <h2>Mac 앞을 떠나도, <span class="grad">Claude는 계속 보여요.</span></h2>
+  <div class="cta">
+    <a class="btn primary magnetic" href="https://github.com/jeongsk/claude-deck" rel="noopener"><span>GitHub에서 받기</span></a>
+    <a class="btn ghost magnetic" href="https://github.com/jeongsk/claude-deck/blob/main/docs/DESIGN.md" rel="noopener"><span>설계 문서 읽기</span></a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p>Claude Deck v0.1.0 · <a href="https://github.com/jeongsk/claude-deck" rel="noopener">jeongsk/claude-deck</a> · <a href="https://github.com/jeongsk/claude-deck/blob/main/docs/SETUP.md" rel="noopener">설치 문서</a> · <a href="https://github.com/jeongsk/claude-deck/blob/main/docs/DESIGN.md" rel="noopener">설계 문서</a></p>
+  <p class="muted">Claude Deck은 개인 프로젝트이며 Anthropic, Elgato, CodeIsland, Tailscale, Cloudflare와 관련이 없어요. 각 이름은 해당 회사의 상표예요.</p>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
