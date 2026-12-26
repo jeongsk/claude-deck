@@ -1,0 +1,20 @@
+# Claude Deck
+
+> Stream Deck 같은 iPhone 앱으로 여러 Mac의 Claude Code 세션 상태를 실시간으로 보고, Mac에 미리 등록한 버튼을 누릅니다. 버전 0.1.0, iOS 17+ · macOS 14+.
+
+- 구성: iPhone 앱(SwiftUI)과 Mac 메뉴 막대 에이전트
+- 세션 상태 6가지: 입력 대기, 작업 중, 승인 요청, 질문, 압축 중, 종료
+- 버튼 동작 4종: 앱 열기, URL 열기, 단축키, 등록한 명령
+- 연결: Tailscale 우선, 안 되면 Cloudflare Tunnel. QR 페어링, 기기별 P-256 키 서명 인증
+- 설치: App Store·TestFlight 배포판은 없으며 Xcode 26 이상으로 직접 빌드
+- 이벤트 소스: CodeIsland 웹훅
+- 아직 없는 것: 폰에서 권한 승인, 백그라운드 푸시·Live Activity, 폰에서 버튼 편집, Windows·Linux 에이전트, 도구 단위 진행 표시
+- Anthropic, Elgato, CodeIsland, Tailscale, Cloudflare와 관련 없는 개인 프로젝트
+
+## 문서
+
+- [홈페이지](https://jeongsk.github.io/claude-deck/): 기능, 작동 방식, 설치, 자주 묻는 질문, 문제 해결
+- [README](https://github.com/jeongsk/claude-deck/blob/main/README.md): 개요와 개발 명령
+- [설치·설정 절차](https://github.com/jeongsk/claude-deck/blob/main/docs/SETUP.md)
+- [설계 문서](https://github.com/jeongsk/claude-deck/blob/main/docs/DESIGN.md)
+- [소스 코드](https://github.com/jeongsk/claude-deck)

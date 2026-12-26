@@ -34,6 +34,9 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Claude Deck","applicationCategory":"DeveloperApplication","operatingSystem":"iOS 17, macOS 14","softwareVersion":"0.1.0","url":"https://jeongsk.github.io/claude-deck/","codeRepository":"https://github.com/jeongsk/claude-deck","description":"여러 Mac의 Claude Code 세션 상태를 iPhone에서 실시간으로 보고 Mac에 등록한 버튼을 누르는 앱"}
 </script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Claude Deck은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"Stream Deck 같은 iPhone 앱이에요. 여러 Mac에서 돌아가는 Claude Code 세션 상태를 실시간으로 보고, Mac에 미리 등록한 버튼을 폰에서 누를 수 있어요. iPhone 앱과 Mac 메뉴 막대 에이전트로 이루어져 있어요."}},{"@type":"Question","name":"Stream Deck 기기가 있어야 하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 버튼 그리드는 iPhone 앱 화면에 있어요. Claude Deck은 Elgato와 관련 없는 개인 프로젝트예요."}},{"@type":"Question","name":"설치하려면 무엇이 필요한가요?","acceptedAnswer":{"@type":"Answer","text":"macOS 14 이상의 Mac, iOS 17 이상의 iPhone, Xcode 26 이상과 XcodeGen이 필요해요. 세션 상태는 CodeIsland 앱의 Webhook 기능에서 받고, 두 기기는 같은 tailnet이나 Cloudflare Tunnel로 연결해요."}},{"@type":"Question","name":"App Store에서 받을 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아직 App Store나 TestFlight 배포판은 없어요. 저장소를 받아 Xcode로 직접 빌드해서 설치해요."}},{"@type":"Question","name":"폰에서 Claude Code의 권한 요청을 승인할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아직은 안 돼요. 폰은 “승인 요청됨”을 보여 줄 뿐이고, 승인은 Mac 터미널에서 해요."}},{"@type":"Question","name":"Tailscale이 꼭 있어야 하나요?","acceptedAnswer":{"@type":"Answer","text":"Tailscale을 먼저 쓰고, 안 되면 미리 설정해 둔 Cloudflare Tunnel로 붙어요. 터널 경로에는 도메인, cloudflared, Cloudflare Access 서비스 토큰이 필요해요."}},{"@type":"Question","name":"버튼으로 무엇을 할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"앱 열기, URL 열기, 단축키, 등록한 명령 실행까지 네 가지예요. 버튼 정의는 Mac의 buttons.json에만 있고, 폰은 버튼 ID만 보내요."}}]}
+</script>
 <link rel="preload" href="assets/deck-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -408,6 +411,23 @@ cloudflared tunnel route dns claude-deck-&lt;mac&gt; deck-&lt;mac&gt;.&lt;도메
     <li class="reveal"><b>Windows · Linux 에이전트</b><span>에이전트는 macOS 전용이에요.</span></li>
     <li class="reveal"><b>도구 단위 진행 표시</b><span>지금 어떤 명령을 실행 중인지는 보이지 않아요.</span></li>
   </ul>
+</section>
+
+<!-- Q&A: index.html 머리의 FAQPage JSON-LD와 문구를 똑같이 유지 -->
+<section class="section" id="qna">
+  <header class="sec-head reveal">
+    <p class="eyebrow">자주 묻는 질문</p>
+    <h2>설치하기 전에 궁금한 것들</h2>
+  </header>
+  <div class="faq">
+    <details class="reveal"><summary>Claude Deck은 무엇인가요?</summary><p>Stream Deck 같은 iPhone 앱이에요. 여러 Mac에서 돌아가는 Claude Code 세션 상태를 실시간으로 보고, Mac에 미리 등록한 버튼을 폰에서 누를 수 있어요. iPhone 앱과 Mac 메뉴 막대 에이전트로 이루어져 있어요.</p></details>
+    <details class="reveal"><summary>Stream Deck 기기가 있어야 하나요?</summary><p>아니요. 버튼 그리드는 iPhone 앱 화면에 있어요. Claude Deck은 Elgato와 관련 없는 개인 프로젝트예요.</p></details>
+    <details class="reveal"><summary>설치하려면 무엇이 필요한가요?</summary><p>macOS 14 이상의 Mac, iOS 17 이상의 iPhone, Xcode 26 이상과 XcodeGen이 필요해요. 세션 상태는 CodeIsland 앱의 Webhook 기능에서 받고, 두 기기는 같은 tailnet이나 Cloudflare Tunnel로 연결해요.</p></details>
+    <details class="reveal"><summary>App Store에서 받을 수 있나요?</summary><p>아직 App Store나 TestFlight 배포판은 없어요. 저장소를 받아 Xcode로 직접 빌드해서 설치해요.</p></details>
+    <details class="reveal"><summary>폰에서 Claude Code의 권한 요청을 승인할 수 있나요?</summary><p>아직은 안 돼요. 폰은 “승인 요청됨”을 보여 줄 뿐이고, 승인은 Mac 터미널에서 해요.</p></details>
+    <details class="reveal"><summary>Tailscale이 꼭 있어야 하나요?</summary><p>Tailscale을 먼저 쓰고, 안 되면 미리 설정해 둔 Cloudflare Tunnel로 붙어요. 터널 경로에는 도메인, cloudflared, Cloudflare Access 서비스 토큰이 필요해요.</p></details>
+    <details class="reveal"><summary>버튼으로 무엇을 할 수 있나요?</summary><p>앱 열기, URL 열기, 단축키, 등록한 명령 실행까지 네 가지예요. 버튼 정의는 Mac의 buttons.json에만 있고, 폰은 버튼 ID만 보내요.</p></details>
+  </div>
 </section>
 
 <!-- FAQ -->
