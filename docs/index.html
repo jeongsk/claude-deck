@@ -8,7 +8,15 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  gtag('set', 'allow_google_signals', false);
+  gtag('set', 'allow_ad_personalization_signals', false);
   gtag('config', 'G-XS2MFQ4STM');
+  // GitHub·바깥 링크 클릭만 남긴다. 버튼 만들기에 입력한 값은 보내지 않는다.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="http"]');
+    if (!a || a.host === location.host) return;
+    gtag('event', a.host === 'github.com' ? 'github_click' : 'outbound_click', { link_url: a.href });
+  });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Claude Deck · 주머니 속 Claude Code 상황판</title>
@@ -27,6 +35,7 @@
 <meta property="og:image" content="https://jeongsk.github.io/claude-deck/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Claude Deck · 주머니 속 Claude Code 상황판">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Claude Deck · 주머니 속 Claude Code 상황판">
 <meta name="twitter:description" content="여러 Mac의 Claude Code 세션을 iPhone에서 실시간으로 보고, 스트림덱처럼 버튼을 누르세요.">
@@ -462,6 +471,7 @@ cloudflared tunnel route dns claude-deck-&lt;mac&gt; deck-&lt;mac&gt;.&lt;도메
 <footer class="foot">
   <p>Claude Deck v0.1.0 · <a href="https://github.com/jeongsk/claude-deck" rel="noopener">jeongsk/claude-deck</a> · <a href="https://github.com/jeongsk/claude-deck/blob/main/docs/SETUP.md" rel="noopener">설치 문서</a> · <a href="https://github.com/jeongsk/claude-deck/blob/main/docs/DESIGN.md" rel="noopener">설계 문서</a></p>
   <p class="muted">Claude Deck은 개인 프로젝트이며 Anthropic, Elgato, CodeIsland, Tailscale, Cloudflare와 관련이 없어요. 각 이름은 해당 회사의 상표예요.</p>
+  <p class="muted">이 홈페이지는 방문 통계에 Google Analytics를 써요.</p>
 </footer>
 
 <script src="assets/app.js" defer></script>
